@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bozor • onlayn xarid qilish</title>
+  <style>
+    :root {
+      --primary: #6e32d9;
+      --primary-dark: #5420b8;
+      --accent: #f2a900;
+      --ink: #18181b;
+      --muted: #71717a;
+      --line: #e4e4e7;
+      --soft: #f6f3fb;
+      --white: #ffffff;
+      --success: #0f9d58;
+      --shadow: 0 16px 40px rgba(35, 20, 70, .12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      color: var(--ink);
+      background: #fafafa;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    .topbar {
+      background: #f0ebfa;
+      color: #5b4d75;
+      font-size: 13px;
+      padding: 8px 0;
+    }
+    .container { width: min(1180px, calc(100% - 32px)); margin: auto; }
+    .topbar .container { display: flex; justify-content: space-between; gap: 16px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      min-height: 78px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 26px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -.8px;
+      color: var(--primary);
+    }
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(135deg, #7d42e8, #4e1eaf);
+      border-radius: 12px 12px 12px 4px;
+      font-size: 19px;
+    }
+    .search {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #d8d8df;
+      border-radius: 12px;
+      overflow: hidden;
+      background: white;
+    }
+    .search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(110,50,217,.10); }
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      padding: 13px 16px;
+      background: transparent;
+    }
+    .search button {
+      border: 0;
+      padding: 12px 17px;
+      background: var(--soft);
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .nav-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      min-width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: #3f3f46;
+      display: grid;
+      place-items: center;
+      position: relative;
+      font-size: 20px;
+    }
+    .icon-btn:hover { background: var(--soft); color: var(--primary); }
+    .theme-toggle {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ded8e8;
+      border-radius: 12px;
+      background: white;
+      color: #f1a900;
+      font-size: 22px;
+      transition: .25s ease;
+    }
+    .theme-toggle:hover {
+      background: #fff8dc;
+      transform: rotate(12deg);
+    }
+    .admin-menu {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ded8e8;
+      border-radius: 12px;
+      background: white;
+      color: #21172c;
+      font-size: 21px;
+      font-weight: 900;
+      transition: .25s ease;
+    }
+    .admin-menu:hover {
+      background: var(--soft);
+      color: var(--primary);
+    }
+    body.dark-theme {
+      --ink: #f5f2fa;
+      --muted: #b9b1c5;
+      --line: #3b3445;
+      --soft: #2e2638;
+      --white: #21192a;
+      background: #16111d;
+    }
+    body.dark-theme header,
+    body.dark-theme .card,
+    body.dark-theme .benefit,
+    body.dark-theme .search,
+    body.dark-theme .theme-toggle,
+    body.dark-theme .profile-trigger,
+    body.dark-theme .profile-dropdown,
+    body.dark-theme .modal,
+    body.dark-theme .cart-panel {
+      background: #21192a;
+      color: var(--ink);
+    }
+    body.dark-theme .account-hero,
+    body.dark-theme .account-hero .hero-copy,
+    body.dark-theme .about-strip,
+    body.dark-theme .proof-item {
+      background: #21192a;
+      border-color: #3b3445;
+    }
+    body.dark-theme .account-hero h1,
+    body.dark-theme .account-hero p,
+    body.dark-theme .account-note,
+    body.dark-theme .profile-trigger,
+    body.dark-theme .profile-menu button {
+      color: var(--ink);
+    }
+    body.dark-theme .quick-login input,
+    body.dark-theme .field input,
+    body.dark-theme .search input {
+      background: #2a2234;
+      color: white;
+      border-color: #4a3f56;
+    }
+    body.dark-theme .theme-toggle {
+      color: #f7d77a;
+      border-color: #4a3f56;
+    }
+    .badge {
+      position: absolute;
+      top: 3px;
+      right: 2px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      display: grid;
+      place-items: center;
+      background: var(--primary);
+      color: white;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .category-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 13px 0 15px;
+      scrollbar-width: none;
+    }
+    .category-strip::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 9px 16px;
+      background: white;
+      color: #52525b;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .chip.active, .chip:hover { border-color: var(--primary); color: var(--primary); background: var(--soft); }
+
+    .hero {
+      margin-top: 26px;
+      min-height: 350px;
+      border-radius: 26px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      background: linear-gradient(120deg, #25104c 0%, #6030bd 55%, #9b5ee8 100%);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+    .hero-copy {
+      padding: clamp(36px, 6vw, 72px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .eyebrow {
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 99px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .hero h1 { margin: 20px 0 14px; font-size: clamp(38px, 5vw, 66px); line-height: .98; letter-spacing: -3px; }
+    .hero p { max-width: 530px; margin: 0 0 26px; color: #e9defd; font-size: 17px; line-height: 1.6; }
+    .primary-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 20px;
+      background: white;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+    .hero-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .hero-orb {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.18);
+    }
+    .hero-bag {
+      position: relative;
+      z-index: 2;
+      width: 245px;
+      height: 285px;
+      border-radius: 30px 30px 45px 45px;
+      background: linear-gradient(150deg, #f4e9ff, #b789ed);
+      box-shadow: 0 35px 70px rgba(24,8,59,.35);
+      transform: rotate(7deg);
+    }
+    .hero-bag::before {
+      content: "";
+      position: absolute;
+      width: 110px;
+      height: 85px;
+      left: 68px;
+      top: -38px;
+      border: 18px solid #d9bcf8;
+      border-bottom: 0;
+      border-radius: 70px 70px 0 0;
+    }
+    .hero-bag::after {
+      content: "B";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 95px;
+      font-weight: 900;
+      opacity: .9;
+    }
+
+    .hero.account-hero {
+      min-height: 470px;
+      grid-template-columns: 1.08fr .92fr;
+      background: #f8f6ff;
+      color: var(--ink);
+      border: 1px solid #ebe5f8;
+      box-shadow: 0 20px 55px rgba(54, 31, 90, .10);
+      isolation: isolate;
+    }
+    .hero.account-hero::before,
+    .hero.account-hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: .7;
+      animation: drift 7s ease-in-out infinite alternate;
+    }
+    .hero.account-hero::before {
+      width: 170px;
+      height: 170px;
+      left: -45px;
+      top: -55px;
+      background: #f2c94c;
+    }
+    .hero.account-hero::after {
+      width: 120px;
+      height: 120px;
+      right: 38%;
+      bottom: -55px;
+      background: #9b78de;
+      animation-delay: -3s;
+    }
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(14px, 18px, 0) scale(1.08); }
+    }
+    .account-hero .hero-copy {
+      padding: clamp(34px, 5vw, 64px);
+      background: linear-gradient(120deg, #fff 0%, #f8f5ff 100%);
+    }
+    .account-hero .eyebrow {
+      background: #fff4cb;
+      border: 0;
+      color: #6f4d00;
+    }
+    .account-hero h1 {
+      max-width: 650px;
+      margin-top: 18px;
+      color: #1b1721;
+      font-size: clamp(39px, 5vw, 66px);
+      line-height: .98;
+      letter-spacing: -3px;
+    }
+    .account-hero h1 em {
+      color: var(--primary);
+      font-style: normal;
+      position: relative;
+    }
+    .account-hero h1 em::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 5px;
+      border-radius: 99px;
+      background: #f2c94c;
+      z-index: -1;
+    }
+    .account-hero p {
+      max-width: 590px;
+      color: #66606f;
+      font-size: 16px;
+    }
+    .quick-login {
+      width: min(590px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .quick-login input {
+      min-width: 0;
+      border: 1.5px solid #ded8e8;
+      border-radius: 12px;
+      padding: 13px 14px;
+      outline: 0;
+      background: white;
+    }
+    .quick-login input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(110, 50, 217, .10);
+    }
+    .quick-login button {
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 19px;
+      background: #21172c;
+      color: white;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .account-note {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 15px;
+      color: #77717e;
+      font-size: 12px;
+    }
+    .account-note strong { color: var(--primary-dark); }
+    .marketing-proof {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: min(590px, 100%);
+      margin-top: 19px;
+    }
+    .proof-item {
+      padding: 11px 13px;
+      border: 1px solid #eee9f5;
+      border-radius: 12px;
+      background: rgba(255,255,255,.78);
+    }
+    .proof-item strong {
+      display: block;
+      color: var(--primary-dark);
+      font-size: 17px;
+    }
+    .proof-item span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .account-visual {
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 70% 20%, rgba(255,255,255,.9), transparent 24%),
+        linear-gradient(145deg, #eee7ff, #d7c5f7);
+    }
+    .account-visual::before {
+      content: "";
+      position: absolute;
+      width: 310px;
+      height: 310px;
+      border-radius: 50%;
+      background: rgba(110,50,217,.12);
+      border: 1px solid rgba(110,50,217,.16);
+    }
+    .shop-portrait {
+      position: relative;
+      z-index: 2;
+      width: 270px;
+      height: 330px;
+      border-radius: 145px 145px 38px 38px;
+      background: #cfe7ff;
+      border: 12px solid rgba(255,255,255,.75);
+      box-shadow: 0 28px 55px rgba(55,34,96,.18);
+    }
+    .shop-portrait::before {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      left: 63px;
+      top: 45px;
+      border-radius: 50% 50% 44% 44%;
+      background: #a76845;
+      box-shadow: 0 -24px 0 12px #21172c;
+    }
+    .shop-portrait::after {
+      content: "B";
+      position: absolute;
+      left: 35px;
+      right: 35px;
+      bottom: 0;
+      height: 145px;
+      display: grid;
+      place-items: center;
+      border-radius: 80px 80px 24px 24px;
+      background: linear-gradient(145deg, #f2a900, #e7811b);
+      color: white;
+      font-size: 74px;
+      font-weight: 900;
+    }
+    .floating-card {
+      position: absolute;
+      z-index: 4;
+      padding: 12px 15px;
+      border: 1px solid rgba(110,50,217,.12);
+      border-radius: 14px;
+      background: rgba(255,255,255,.94);
+      box-shadow: 0 12px 30px rgba(36,20,67,.12);
+      color: #41384b;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .floating-card strong { display: block; color: var(--primary-dark); font-size: 15px; }
+    .floating-card.one { top: 56px; left: 34px; }
+    .floating-card.two { right: 30px; bottom: 54px; }
+    .floating-card.two strong { color: var(--success); }
+    .ad-ribbon {
+      margin: 18px 0 0;
+      overflow: hidden;
+      border: 1px solid #e5dcf5;
+      border-radius: 14px;
+      background: #21172c;
+      color: white;
+    }
+    .ad-ribbon-track {
+      width: max-content;
+      display: flex;
+      gap: 42px;
+      padding: 13px 0;
+      animation: marquee 24s linear infinite;
+    }
+    .ad-ribbon-track span {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: .9px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .ad-ribbon-track span::before {
+      content: "✦";
+      color: #f2c94c;
+    }
+    @keyframes marquee {
+      to { transform: translateX(-50%); }
+    }
+    .about-strip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 24px;
+      margin-top: 18px;
+      padding: 20px 24px;
+      border: 1px solid #e9e4f1;
+      border-radius: 16px;
+      background: rgba(255,255,255,.86);
+    }
+    .about-strip strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 17px;
+    }
+    .about-strip p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .about-badge {
+      display: grid;
+      place-items: center;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f2c94c, #f0a12b);
+      color: #30210a;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.05;
+      box-shadow: 0 12px 28px rgba(184,123,10,.22);
+    }
+    .account-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .account-link {
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 15px;
+      background: transparent;
+      color: #51465e;
+      font-weight: 750;
+    }
+    .account-link:hover { background: var(--soft); color: var(--primary); }
+    .account-link.primary {
+      background: #21172c;
+      color: white;
+    }
+    .account-profile {
+      position: relative;
+      display: none;
+    }
+    body.account-active .account-profile {
+      display: block;
+    }
+    body.account-active .login-account-buttons {
+      display: none;
+    }
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid #ded8e8;
+      border-radius: 12px;
+      padding: 6px 10px 6px 7px;
+      background: white;
+      color: #21172c;
+      font-weight: 800;
+    }
+    .profile-trigger:hover {
+      border-color: #b9a1e5;
+      background: #faf8ff;
+    }
+    .profile-avatar {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f2c94c, #e79321);
+      color: #30210a;
+      font-weight: 900;
+    }
+    .profile-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      width: 275px;
+      overflow: hidden;
+      border: 1px solid #e5deef;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 18px 45px rgba(34,20,68,.16);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition: .18s ease;
+      z-index: 40;
+    }
+    .profile-dropdown.open {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 17px;
+      border-bottom: 1px solid #eeeaf3;
+      background: #faf8ff;
+    }
+    .profile-info .profile-avatar {
+      width: 44px;
+      height: 44px;
+      font-size: 19px;
+    }
+    .profile-info strong,
+    .profile-info span {
+      display: block;
+      max-width: 185px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .profile-info span {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .profile-menu {
+      padding: 8px;
+    }
+    .profile-menu button {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 12px;
+      background: transparent;
+      color: #3d3447;
+      text-align: left;
+      font-weight: 750;
+    }
+    .profile-menu button:hover {
+      background: var(--soft);
+      color: var(--primary-dark);
+    }
+    .profile-menu button.logout {
+      margin-top: 5px;
+      border-top: 1px solid #eeeaf3;
+      border-radius: 0 0 10px 10px;
+      color: #c53030;
+    }
+    .profile-menu button.logout:hover {
+      background: #fff1f1;
+      color: #a91f1f;
+    }
+    .account-modal {
+      width: min(510px, 100%);
+      padding: 26px;
+    }
+    .account-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0 22px;
+      padding: 5px;
+      border-radius: 12px;
+      background: #f4f1f8;
+    }
+    .account-tabs button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+    }
+    .account-tabs button.active {
+      background: white;
+      color: var(--primary-dark);
+      box-shadow: 0 3px 12px rgba(35,20,70,.08);
+    }
+    .account-form[hidden] { display: none; }
+    .account-success {
+      display: none;
+      padding: 26px 0 10px;
+      text-align: center;
+    }
+    .account-success.show { display: block; }
+    .account-success-icon {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 15px;
+      border-radius: 50%;
+      background: #daf8e8;
+      color: var(--success);
+      font-size: 38px;
+    }
+
+    body:not(.account-active) .account-gated,
+    body:not(.account-active) .topbar,
+    body:not(.account-active) #searchForm,
+    body:not(.account-active) .nav-actions > .icon-btn,
+    body:not(.account-active) #cartOverlay,
+    body:not(.account-active) #contactModal,
+    body:not(.account-active) #successModal {
+      display: none;
+    }
+    body:not(.account-active) #themeToggle,
+    body:not(.account-active) #adminMenu {
+      display: none;
+    }
+    body:not(.account-active) .nav {
+      grid-template-columns: auto 1fr;
+    }
+    body:not(.account-active) .account-nav {
+      justify-self: end;
+    }
+
+    .benefits {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 22px 0 42px;
+    }
+    .benefit {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 16px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+    }
+    .benefit-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--soft);
+      color: var(--primary);
+      font-size: 21px;
+    }
+    .benefit strong { display: block; font-size: 14px; }
+    .benefit small { color: var(--muted); }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 0 0 18px;
+    }
+    .section-head h2 { margin: 0; font-size: clamp(25px, 3vw, 34px); letter-spacing: -1px; }
+    .section-head p { margin: 5px 0 0; color: var(--muted); }
+    .section-head a { color: var(--primary); font-weight: 800; }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 55px;
+    }
+    .card {
+      overflow: hidden;
+      border-radius: 18px;
+      background: white;
+      border: 1px solid #ececef;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+    .product-image {
+      position: relative;
+      height: 235px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #f1eff5;
+    }
+    .product-image img { width: 100%; height: 100%; object-fit: cover; }
+    .discount {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: #ff3b57;
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .heart {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      min-width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.92);
+      font-size: 19px;
+      color: #71717a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 10px;
+    }
+    .heart.liked { color: #ef2362; }
+    .heart span { font-size: 12px; font-weight: 800; }
+    .card-body { padding: 15px; }
+    .card-title { min-height: 40px; margin: 0 0 8px; font-size: 15px; line-height: 1.35; font-weight: 650; }
+    .rating { color: #d78b00; font-size: 13px; }
+    .rating span { color: var(--muted); }
+    .price-row { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin-top: 12px; }
+    .old-price { color: #a1a1aa; text-decoration: line-through; font-size: 12px; }
+    .price { font-size: 19px; font-weight: 900; }
+    .add {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--primary);
+      color: white;
+      font-size: 22px;
+    }
+    .add:hover { background: var(--primary-dark); }
+
+    .promo {
+      margin: 10px 0 60px;
+      padding: clamp(26px, 5vw, 50px);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 30px;
+      border-radius: 24px;
+      background: #fff1da;
+    }
+    .promo h2 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 42px); }
+    .promo p { margin: 0; color: #715f49; }
+    .promo button { border: 0; border-radius: 12px; padding: 14px 22px; background: #24202a; color: white; font-weight: 800; }
+
+    footer {
+      padding: 45px 0 25px;
+      background: #1d1728;
+      color: #ded8e8;
+    }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 40px; }
+    footer h3 { color: white; margin: 0 0 14px; }
+    footer p, footer a { color: #b9b1c8; font-size: 14px; line-height: 1.8; }
+    footer a { display: block; }
+    .copyright { margin-top: 35px; padding-top: 20px; border-top: 1px solid #3b3447; color: #8f879c; font-size: 13px; }
+
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15,10,25,.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: auto; }
+    .cart-panel {
+      position: absolute;
+      right: 0;
+      top: 0;
+      height: 100%;
+      width: min(420px, 92vw);
+      padding: 24px;
+      background: white;
+      transform: translateX(100%);
+      transition: transform .25s;
+      display: flex;
+      flex-direction: column;
+    }
+    .cart-overlay.open .cart-panel { transform: translateX(0); }
+    .cart-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 17px; }
+    .cart-head h2 { margin: 0; }
+    .close { border: 0; background: #f4f4f5; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; }
+    .cart-items { flex: 1; overflow-y: auto; padding: 18px 0; }
+    .empty { text-align: center; color: var(--muted); padding: 70px 20px; }
+    .cart-item { display: grid; grid-template-columns: 70px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .cart-item img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; }
+    .cart-item strong { display: block; font-size: 14px; }
+    .cart-item small { color: var(--muted); }
+    .remove { border: 0; background: transparent; color: #dc2626; }
+    .cart-footer { border-top: 1px solid var(--line); padding-top: 18px; }
+    .total { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 18px; }
+    .checkout {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(20, 12, 35, .62);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      width: min(480px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 28px;
+      border-radius: 22px;
+      background: white;
+      box-shadow: 0 24px 80px rgba(15, 10, 25, .30);
+      transform: translateY(18px);
+      transition: transform .25s;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .modal h2 { margin: 0; font-size: 27px; }
+    .modal-subtitle { margin: 8px 0 22px; color: var(--muted); line-height: 1.55; }
+    .field { margin-bottom: 15px; }
+    .field label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 750; }
+    .field input {
+      width: 100%;
+      border: 1.5px solid #d7d7df;
+      border-radius: 11px;
+      padding: 13px 14px;
+      outline: 0;
+    }
+    .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(110,50,217,.10); }
+    .order-summary {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 19px 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--soft);
+    }
+    .order-summary strong { color: var(--primary-dark); }
+
+    .success-modal { text-align: center; }
+    .success-icon {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      margin: 4px auto 18px;
+      border-radius: 50%;
+      background: #daf8e8;
+      color: var(--success);
+      font-size: 38px;
+      font-weight: 900;
+    }
+    .success-modal h2 { font-size: 29px; }
+    .success-modal p { color: var(--muted); line-height: 1.55; }
+    .checks {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 21px 0;
+      text-align: left;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px;
+      border-radius: 11px;
+      background: #f7f7f8;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .check span { color: var(--success); font-size: 17px; }
+    .order-number {
+      padding: 12px;
+      border: 1px dashed #b8a6d7;
+      border-radius: 11px;
+      color: var(--primary-dark);
+      font-weight: 850;
+      letter-spacing: .5px;
+    }
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .qr-card {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fafafa;
+    }
+    .qr-card > div { display: grid; place-items: center; min-height: 130px; }
+    .qr-card canvas, .qr-card img { max-width: 130px; }
+    .qr-card strong { display: block; margin-top: 8px; font-size: 13px; }
+    .qr-card small { color: var(--muted); font-size: 11px; }
+    .qr-error { color: #b91c1c; font-size: 12px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 80;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: #24202a;
+      color: white;
+      opacity: 0;
+      transform: translate(-50%, 15px);
+      pointer-events: none;
+      transition: .25s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 900px) {
+      .nav { grid-template-columns: auto 1fr auto; gap: 12px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-art { min-height: 280px; }
+      .account-hero .hero-copy { padding: 42px 34px; }
+      .account-visual { min-height: 360px; }
+      .account-nav { display: none; }
+      body.account-active .account-nav { display: flex; }
+      body.account-active .profile-trigger > span:last-child { display: none; }
+      body.account-active #profileName { display: none; }
+      .marketing-proof { grid-template-columns: repeat(3, 1fr); }
+      .benefits { grid-template-columns: repeat(2, 1fr); }
+      .products { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .topbar { display: none; }
+      .container { width: min(100% - 20px, 1180px); }
+      .nav { min-height: 70px; grid-template-columns: auto auto; }
+      .logo span:last-child { display: none; }
+      .search { grid-row: 2; grid-column: 1 / -1; margin-bottom: 12px; }
+      .nav-actions { justify-self: end; }
+      .hero { margin-top: 14px; border-radius: 18px; }
+      .hero-copy { padding: 32px 24px; }
+      .hero h1 { letter-spacing: -2px; }
+      .hero-art { min-height: 235px; }
+      .account-hero .hero-copy { padding: 30px 22px; }
+      .account-hero h1 { font-size: 40px; }
+      .quick-login { grid-template-columns: 1fr; }
+      .quick-login button { padding: 14px; }
+      .marketing-proof { grid-template-columns: 1fr; }
+      .proof-item { display: flex; align-items: center; justify-content: space-between; }
+      .about-strip { grid-template-columns: 1fr; }
+      .about-badge { width: 64px; height: 64px; }
+      .account-visual { min-height: 300px; }
+      .shop-portrait { width: 230px; height: 290px; }
+      .shop-portrait::before { left: 43px; top: 40px; }
+      .shop-portrait::after { left: 25px; right: 25px; height: 125px; }
+      .floating-card.one { left: 12px; top: 25px; }
+      .floating-card.two { right: 12px; bottom: 25px; }
+      .hero-bag { width: 170px; height: 200px; }
+      .hero-bag::before { width: 76px; height: 60px; left: 47px; top: -26px; border-width: 13px; }
+      .hero-bag::after { font-size: 65px; }
+      .benefits { grid-template-columns: 1fr; margin-bottom: 35px; }
+      .products { gap: 10px; }
+      .product-image { height: 180px; }
+      .card-body { padding: 12px; }
+      .card-title { font-size: 14px; }
+      .price { font-size: 16px; }
+      .promo { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 25px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar account-gated">
+    <div class="container">
+      <span>Tez yetkazib berish • 24/7 xizmat</span>
+      <span>O‘zbek tilida • Bepul yetkazib berish</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo" aria-label="Bozor bosh sahifa">
+        <span class="logo-mark">B</span>
+        <span>bozor</span>
+      </a>
+      <form class="search account-gated" id="searchForm">
+        <input id="searchInput" type="search" placeholder="Mahsulotlarni izlash..." aria-label="Mahsulotlarni izlash">
+        <button type="submit">Izlash</button>
+      </form>
+      <div class="nav-actions">
+        <div class="account-nav">
+          <div class="login-account-buttons">
+            <button class="account-link" id="openLogin">Kirish</button>
+            <button class="account-link primary" id="openRegister">Ro'yxatdan o'tish</button>
+          </div>
+          <div class="account-profile" id="accountProfile">
+            <button class="profile-trigger" id="profileTrigger" type="button" aria-expanded="false">
+              <span class="profile-avatar" id="profileAvatar">B</span>
+              <span id="profileName">Hisob</span>
+              <span>⌄</span>
+            </button>
+            <div class="profile-dropdown" id="profileDropdown">
+              <div class="profile-info">
+                <span class="profile-avatar" id="profileLargeAvatar">B</span>
+                <div><strong id="profileFullName">Bozor foydalanuvchisi</strong><span id="profileEmail">email@example.com</span></div>
+              </div>
+              <div class="profile-menu">
+                <button type="button" id="profilePage">♙ Profil</button>
+                <button type="button" id="marketPage">◇ Market</button>
+                <button type="button" id="ordersPage">▣ Buyurtmalar</button>
+                <button class="logout" type="button" id="logoutAccount">↪ Platformadan chiqish</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="icon-btn" id="favoriteButton" title="Sevimlilar">♡<span class="badge" id="favoriteCount">0</span></button>
+        <button class="icon-btn" id="cartButton" title="Savat">🛒<span class="badge" id="cartCount">0</span></button>
+        <button class="theme-toggle" id="themeToggle" type="button" title="Tungi mavzu" aria-label="Tungi yoki yoriq mavzu">☀</button>
+        <button class="admin-menu" id="adminMenu" type="button" title="Admin panel" aria-label="Admin panel">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="category-strip account-gated" aria-label="Kategoriya">
+        <button class="chip active" data-category="Barchasi">Barchasi</button>
+        <button class="chip" data-category="Elektronika">Elektronika</button>
+        <button class="chip" data-category="Kiyim">Kiyim</button>
+        <button class="chip" data-category="Uy uchun">Uy uchun</button>
+        <button class="chip" data-category="Go'zallik">Go'zallik</button>
+        <button class="chip" data-category="Sport">Sport</button>
+      </nav>
+
+      <section class="hero account-hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Bozor • O'zbekistondagi qulay xarid olami</span>
+          <h1>Tanlang. Xarid qiling.<br><em>Xursand bo'ling.</em></h1>
+          <p>Bozor — bir joyda qulay narx, tez yetkazib berish va ishonchli xarid. Kundalik ehtiyojingiz uchun eng yaxshi mahsulotlarni toping.</p>
+          <form class="quick-login" id="quickLogin">
+            <input id="quickEmail" type="text" placeholder="Email manzil" autocomplete="username" required>
+            <input id="quickPassword" type="password" placeholder="Parol" autocomplete="current-password" required>
+            <button type="submit">Kirish</button>
+          </form>
+          <div class="account-note">
+            <span><strong>Tez</strong> xarid</span>
+            <span><strong>Ishonchli</strong> xizmat</span>
+            <span>Hisobingiz yo'qmi? <strong id="quickRegister">Ro'yxatdan o'ting</strong></span>
+          </div>
+          <div class="marketing-proof">
+            <div class="proof-item"><strong>24/7</strong><span>Doimiy yordam</span></div>
+            <div class="proof-item"><strong>1–2 kun</strong><span>Tez yetkazish</span></div>
+            <div class="proof-item"><strong>100%</strong><span>Xavfsiz xarid</span></div>
+          </div>
+        </div>
+        <div class="account-visual" aria-hidden="true">
+          <div class="floating-card one">Bugungi chegirma<strong>-15% gacha</strong></div>
+          <div class="shop-portrait"></div>
+          <div class="floating-card two">Xaridlaringiz<strong>100% xavfsiz</strong></div>
+        </div>
+      </section>
+
+      <div class="ad-ribbon" aria-label="Bozor afzalliklari">
+        <div class="ad-ribbon-track">
+          <span>Quyidagi narxlar</span><span>Tez yetkazib berish</span><span>Ishonchli mahsulot</span><span>Oson xarid</span><span>Har kuni yangi chegirma</span>
+          <span>Quyidagi narxlar</span><span>Tez yetkazib berish</span><span>Ishonchli mahsulot</span><span>Oson xarid</span><span>Har kuni yangi chegirma</span>
+        </div>
+      </div>
+      <div class="about-strip">
+        <div><strong>Bozor — siz uchun yaratilgan marketplace</strong><p>O'zbekistondagi xaridorlarga qulay, xavfsiz va tez xarid qilish imkonini beradigan zamonaviy onlayn do'kon.</p></div>
+        <div class="about-badge">Bozor<br>UZ</div>
+      </div>
+
+      <section class="benefits account-gated">
+        <div class="benefit"><span class="benefit-icon">🚚</span><div><strong>Tez yetkazish</strong><small>1–2 kun ichida</small></div></div>
+        <div class="benefit"><span class="benefit-icon">✓</span><div><strong>Sifat kafolati</strong><small>Tekshirilgan mahsulot</small></div></div>
+        <div class="benefit"><span class="benefit-icon">↩</span><div><strong>Oson qaytarish</strong><small>10 kun ichida</small></div></div>
+        <div class="benefit"><span class="benefit-icon">🔒</span><div><strong>Xavfsiz to'lov</strong><small>100% himoyalangan</small></div></div>
+      </section>
+
+      <section class="account-gated" id="popular">
+        <div class="section-head">
+          <div><h2>Ommabop mahsulotlar</h2><p>Eng ko'p xarid qilinayotganlar</p></div>
+          <a href="#popular">Barchasini ko'rish →</a>
+        </div>
+        <div class="products" id="products"></div>
+      </section>
+
+      <section class="promo account-gated">
+        <div><h2>Birinchi xaridingizga -15%</h2><p>Promo kod: <strong>BOZOR15</strong> • 100 000 so'mdan yuqori buyurtmalar uchun.</p></div>
+        <button onclick="document.querySelector('#popular').scrollIntoView()">Chegirmadan foydalanish</button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="account-gated">
+    <div class="container">
+      <div class="footer-grid">
+        <div><h3>Bozor</h3><p>Har kuni qulay narxda xarid qilish uchun zamonaviy onlayn marketplace.</p></div>
+        <div><h3>Kompaniya</h3><a href="#">Biz haqimizda</a><a href="#">Vakansiyalar</a><a href="#">Yangiliklar</a><a href="admin.html">Admin panel</a></div>
+        <div><h3>Yordam</h3><a href="#">Yetkazib berish</a><a href="#">Qaytarish</a><a href="#">Savol-javob</a></div>
+        <div><h3>Aloqa</h3><a href="tel:+998900000000">+998 90 000 00 00</a><a href="mailto:salom@bozor.uz">salom@bozor.uz</a></div>
+      </div>
+      <div class="copyright">© 2026 Bozor. Barcha huquqlar himoyalangan.</div>
+    </div>
+  </footer>
+
+  <div class="cart-overlay" id="cartOverlay">
+    <aside class="cart-panel" aria-label="Xarid savati">
+      <div class="cart-head"><h2>Savat</h2><button class="close" id="closeCart">×</button></div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-footer">
+        <div class="total"><span>Jami:</span><strong id="cartTotal">0 so'm</strong></div>
+        <button class="checkout" id="checkout">Buyurtma berish</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal-overlay" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal account-modal">
+      <div class="modal-head">
+        <div><h2 id="loginTitle">Hisobga kirish</h2></div>
+        <button class="close" id="closeLoginModal" aria-label="Yopish">×</button>
+      </div>
+      <form class="account-form" id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Email manzil</label>
+          <input id="loginEmail" type="text" placeholder="misol@gmail.com" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Parol</label>
+          <input id="loginPassword" type="password" placeholder="Parolingiz" autocomplete="current-password" required>
+        </div>
+        <button class="checkout" type="submit">Hisobga kirish</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+    <div class="modal account-modal">
+      <div class="modal-head">
+        <div><h2 id="registerTitle">Ro'yxatdan o'tish</h2></div>
+        <button class="close" id="closeRegisterModal" aria-label="Yopish">×</button>
+      </div>
+      <form class="account-form" id="registerForm">
+        <div class="field">
+          <label for="registerName">Ism va familiya</label>
+          <input id="registerName" type="text" placeholder="To'liq ism" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="registerEmail">Email manzil</label>
+          <input id="registerEmail" type="text" placeholder="misol@gmail.com" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="registerPassword">Parol</label>
+          <input id="registerPassword" type="password" placeholder="Parol" autocomplete="new-password" required>
+        </div>
+        <button class="checkout" type="submit">Hisob yaratish</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h2 id="contactTitle">Aloqa ma'lumotlari</h2></div>
+        <button class="close" id="closeContact" aria-label="Yopish">×</button>
+      </div>
+      <p class="modal-subtitle">Buyurtma tasdig'i va yetkazib berish haqida xabar yuborish uchun ma'lumotlaringizni kiriting.</p>
+      <form id="contactForm">
+        <div class="field">
+          <label for="email">Gmail manzil</label>
+          <input id="email" type="email" placeholder="misol@gmail.com" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="phone">Telefon raqam</label>
+          <input id="phone" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" pattern="[0-9 +]{9,17}" required>
+        </div>
+        <div class="order-summary">
+          <span>Buyurtma summasi</span>
+          <strong id="contactTotal">0 so'm</strong>
+        </div>
+        <button class="checkout" type="submit">Buyurtmani tasdiqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <div class="modal success-modal">
+      <div class="success-icon">✓</div>
+      <h2 id="successTitle">Buyurtmangiz qabul qilindi!</h2>
+      <p>Rahmat! Buyurtmangiz muvaffaqiyatli ro'yxatdan o'tdi. Tez orada operator siz bilan bog'lanadi.</p>
+      <div class="order-number" id="orderNumber">Buyurtma: BZ-00000000</div>
+      <div class="checks">
+        <div class="check"><span>✓</span> Buyurtma qabul qilindi</div>
+        <div class="check"><span>✓</span> Ma'lumotlar saqlandi</div>
+        <div class="check"><span>✓</span> SMS tasdiqi tayyor</div>
+        <div class="check"><span>✓</span> Yetkazish rejalashtiriladi</div>
+      </div>
+      <div class="qr-grid">
+        <div class="qr-card">
+          <div id="orderQr"></div>
+          <strong>Buyurtma QR kodi</strong>
+          <small>Buyurtmani tekshirish</small>
+        </div>
+        <div class="qr-card">
+          <div id="paymentQr"></div>
+          <strong>To'lov QR kodi</strong>
+          <small>To'lov ma'lumotlari</small>
+        </div>
+      </div>
+      <p class="qr-error" id="qrError" hidden>QR kod yaratilmadi. Internet aloqasini tekshiring.</p>
+      <button class="checkout" id="finishOrder">Yakunlash</button>
+    </div>
+  </div>
+  <div class="toast" id="toast">Mahsulot savatga qo'shildi</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    const products = [
+      { id: 1, name: "Simsiz quloqchin AirPods Pro", category: "Elektronika", price: 289000, old: 349000, rating: 4.9, likes: 126, liked: false, image: "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=700&q=80" },
+      { id: 2, name: "Ayollar uchun klassik ko'ylak", category: "Kiyim", price: 189000, old: 245000, rating: 4.8, likes: 94, liked: false, image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80" },
+      { id: 3, name: "Zamonaviy stol chiroq", category: "Uy uchun", price: 129000, old: 170000, rating: 4.7, likes: 78, liked: false, image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80" },
+      { id: 4, name: "Nikel sport oyoq kiyimi", category: "Sport", price: 459000, old: 620000, rating: 4.9, likes: 147, liked: false, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80" },
+      { id: 5, name: "Aqlli soat Series 8", category: "Elektronika", price: 549000, old: 699000, rating: 4.8, likes: 112, liked: false, image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80" },
+      { id: 6, name: "Erkaklar uchun qora kurtka", category: "Kiyim", price: 399000, old: 520000, rating: 4.7, likes: 88, liked: false, image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80" },
+      { id: 7, name: "Tabiiy parfyum 50 ml", category: "Go'zallik", price: 219000, old: 290000, rating: 4.6, likes: 73, liked: false, image: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80" },
+      { id: 8, name: "Qulay sport sumka", category: "Sport", price: 149000, old: 199000, rating: 4.8, likes: 101, liked: false, image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80" },
+      { id: 9, name: "Dekorativ xona o'simligi", category: "Uy uchun", price: 99000, old: 139000, rating: 4.7, likes: 64, liked: false, image: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=700&q=80" },
+      { id: 10, name: "Yuz uchun parvarish to'plami", category: "Go'zallik", price: 179000, old: 235000, rating: 4.8, likes: 83, liked: false, image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=700&q=80" },
+      { id: 11, name: "Smartfon Redmi Note 13", category: "Elektronika", price: 2499000, old: 2799000, rating: 4.8, likes: 156, liked: false, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80" },
+      { id: 12, name: "Ultrabook noutbuk 14\"", category: "Elektronika", price: 6899000, old: 7499000, rating: 4.7, likes: 119, liked: false, image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=700&q=80" },
+      { id: 13, name: "Klassik oq futbolka", category: "Kiyim", price: 99000, old: 139000, rating: 4.6, likes: 92, liked: false, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80" },
+      { id: 14, name: "Yozgi ayollar ko'ylagi", category: "Kiyim", price: 279000, old: 349000, rating: 4.8, likes: 107, liked: false, image: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=700&q=80" },
+      { id: 15, name: "Zamonaviy qulay kreslo", category: "Uy uchun", price: 799000, old: 949000, rating: 4.9, likes: 138, liked: false, image: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=700&q=80" },
+      { id: 16, name: "To'qilgan yotoq uchun adyol", category: "Uy uchun", price: 249000, old: 319000, rating: 4.7, likes: 85, liked: false, image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=700&q=80" },
+      { id: 17, name: "Universal sport gantellari", category: "Sport", price: 319000, old: 399000, rating: 4.8, likes: 124, liked: false, image: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=700&q=80" },
+      { id: 18, name: "Yoga uchun sport gilam", category: "Sport", price: 159000, old: 209000, rating: 4.7, likes: 96, liked: false, image: "https://images.unsplash.com/photo-1599447421416-3414500d18a5?auto=format&fit=crop&w=700&q=80" },
+      { id: 19, name: "Matte lab ruji", category: "Go'zallik", price: 89000, old: 119000, rating: 4.6, likes: 71, liked: false, image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=700&q=80" },
+      { id: 20, name: "Namlovchi yuz kremi", category: "Go'zallik", price: 139000, old: 179000, rating: 4.8, likes: 89, liked: false, image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=700&q=80" },
+      { id: 21, name: "MacBook Air noutbuki", category: "Elektronika", price: 10499000, old: 11299000, rating: 4.9, likes: 173, liked: false, image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=700&q=80" },
+      { id: 22, name: "Gaming noutbuk RTX", category: "Elektronika", price: 12999000, old: 13999000, rating: 4.8, likes: 162, liked: false, image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=80" },
+      { id: 23, name: "Simsiz over-ear quloqchin", category: "Elektronika", price: 459000, old: 549000, rating: 4.7, likes: 131, liked: false, image: "https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=700&q=80" },
+      { id: 24, name: "Korporativ laptop 15\"", category: "Elektronika", price: 7499000, old: 8199000, rating: 4.7, likes: 118, liked: false, image: "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=700&q=80" },
+      { id: 25, name: "Fitnes aqlli soat", category: "Elektronika", price: 799000, old: 949000, rating: 4.8, likes: 142, liked: false, image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=700&q=80" },
+      { id: 26, name: "Portativ ishchi monitor", category: "Elektronika", price: 1899000, old: 2199000, rating: 4.6, likes: 97, liked: false, image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=700&q=80" },
+      { id: 27, name: "NFC to'lov kartasi", category: "Elektronika", price: 129000, old: 169000, rating: 4.5, likes: 69, liked: false, image: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=700&q=80" },
+      { id: 28, name: "Raqamli fotoapparat", category: "Elektronika", price: 3699000, old: 4199000, rating: 4.8, likes: 151, liked: false, image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=700&q=80" },
+      { id: 29, name: "Professional kamera", category: "Elektronika", price: 5299000, old: 5899000, rating: 4.9, likes: 187, liked: false, image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=700&q=80" },
+      { id: 30, name: "Bluetooth minikolonka", category: "Elektronika", price: 349000, old: 429000, rating: 4.7, likes: 103, liked: false, image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=700&q=80" },
+      { id: 31, name: "Simsiz gaming quloqchin", category: "Elektronika", price: 649000, old: 749000, rating: 4.8, likes: 128, liked: false, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80" },
+      { id: 32, name: "Qizlar uchun oq bluzka", category: "Kiyim", price: 219000, old: 289000, rating: 4.7, likes: 105, liked: false, image: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=700&q=80" },
+      { id: 33, name: "Moda uslubidagi ko'ylak", category: "Kiyim", price: 329000, old: 419000, rating: 4.8, likes: 144, liked: false, image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&q=80" },
+      { id: 34, name: "Ayollar uchun kuzgi palto", category: "Kiyim", price: 489000, old: 589000, rating: 4.7, likes: 116, liked: false, image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=700&q=80" },
+      { id: 35, name: "Erkaklar uchun kiyim to'plami", category: "Kiyim", price: 379000, old: 469000, rating: 4.6, likes: 93, liked: false, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80" },
+      { id: 36, name: "Issiq qishki palto", category: "Kiyim", price: 549000, old: 679000, rating: 4.8, likes: 135, liked: false, image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=700&q=80" },
+      { id: 37, name: "Qizlar uchun kundalik kiyim", category: "Kiyim", price: 259000, old: 329000, rating: 4.7, likes: 102, liked: false, image: "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=700&q=80" },
+      { id: 38, name: "Erkaklar uchun qora futbolka", category: "Kiyim", price: 119000, old: 159000, rating: 4.6, likes: 81, liked: false, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80" },
+      { id: 39, name: "Klassik oq ko'ylak", category: "Kiyim", price: 299000, old: 369000, rating: 4.7, likes: 109, liked: false, image: "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=700&q=80" },
+      { id: 40, name: "Moviy erkaklar ko'ylagi", category: "Kiyim", price: 229000, old: 289000, rating: 4.6, likes: 87, liked: false, image: "https://images.unsplash.com/photo-1598032895397-b9472444bf93?auto=format&fit=crop&w=700&q=80" },
+      { id: 41, name: "Qizlar uchun rangli futbolka", category: "Kiyim", price: 139000, old: 179000, rating: 4.7, likes: 99, liked: false, image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=700&q=80" },
+      { id: 42, name: "Sport uslubidagi jemper", category: "Kiyim", price: 189000, old: 239000, rating: 4.6, likes: 78, liked: false, image: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=700&q=80" },
+      { id: 43, name: "Zamonaviy uch kishilik divan", category: "Uy uchun", price: 3799000, old: 4299000, rating: 4.8, likes: 166, liked: false, image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=80" },
+      { id: 44, name: "Minimalistik past stol", category: "Uy uchun", price: 699000, old: 849000, rating: 4.7, likes: 112, liked: false, image: "https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=700&q=80" },
+      { id: 45, name: "Yumshoq burchakli divan", category: "Uy uchun", price: 4299000, old: 4799000, rating: 4.9, likes: 179, liked: false, image: "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=700&q=80" },
+      { id: 46, name: "Zamonaviy xona mebeli", category: "Uy uchun", price: 2299000, old: 2599000, rating: 4.8, likes: 143, liked: false, image: "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=700&q=80" },
+      { id: 47, name: "Qulay ishchi stol", category: "Uy uchun", price: 1199000, old: 1399000, rating: 4.7, likes: 108, liked: false, image: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=700&q=80" },
+      { id: 48, name: "Skandinaviya uslubidagi xona", category: "Uy uchun", price: 2899000, old: 3299000, rating: 4.8, likes: 137, liked: false, image: "https://images.unsplash.com/photo-1538688423619-a81d3f23454b?auto=format&fit=crop&w=700&q=80" },
+      { id: 49, name: "Katta ikki kishilik karavot", category: "Uy uchun", price: 3499000, old: 3999000, rating: 4.9, likes: 158, liked: false, image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=700&q=80" },
+      { id: 50, name: "Qulay mehmonxona kreslosi", category: "Uy uchun", price: 899000, old: 1099000, rating: 4.7, likes: 94, liked: false, image: "https://images.unsplash.com/photo-1484101403633-562f891dc89a?auto=format&fit=crop&w=700&q=80" },
+      { id: 51, name: "Yumshoq xona gilami", category: "Uy uchun", price: 579000, old: 729000, rating: 4.6, likes: 76, liked: false, image: "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=700&q=80" },
+      { id: 52, name: "Dekorativ qalam va gullar", category: "Uy uchun", price: 149000, old: 199000, rating: 4.7, likes: 89, liked: false, image: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=700&q=80" },
+      { id: 53, name: "Muzlatgich uchun idishlar", category: "Uy uchun", price: 219000, old: 279000, rating: 4.5, likes: 67, liked: false, image: "https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=700&q=80" },
+      { id: 54, name: "Sport zal uchun shippak", category: "Sport", price: 329000, old: 409000, rating: 4.8, likes: 126, liked: false, image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=700&q=80" },
+      { id: 55, name: "Kardio mashg'ulot to'plami", category: "Sport", price: 219000, old: 279000, rating: 4.7, likes: 114, liked: false, image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=700&q=80" },
+      { id: 56, name: "Zal uchun sport anjomlari", category: "Sport", price: 899000, old: 1099000, rating: 4.8, likes: 149, liked: false, image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=700&q=80" },
+      { id: 57, name: "Kuch mashqlari uchun tayoq", category: "Sport", price: 179000, old: 229000, rating: 4.6, likes: 91, liked: false, image: "https://images.unsplash.com/photo-1517963879433-6ad2b056d712?auto=format&fit=crop&w=700&q=80" },
+      { id: 58, name: "Professional barbell", category: "Sport", price: 749000, old: 899000, rating: 4.9, likes: 161, liked: false, image: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=700&q=80" },
+      { id: 59, name: "Qulay sport botinkasi", category: "Sport", price: 389000, old: 469000, rating: 4.7, likes: 121, liked: false, image: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=700&q=80" },
+      { id: 60, name: "Fitnes rezina lentalari", category: "Sport", price: 129000, old: 169000, rating: 4.6, likes: 84, liked: false, image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=700&q=80" },
+      { id: 61, name: "Qulay sport xalat", category: "Sport", price: 249000, old: 319000, rating: 4.7, likes: 98, liked: false, image: "https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?auto=format&fit=crop&w=700&q=80" },
+      { id: 62, name: "Yengil yugurish kiyimi", category: "Sport", price: 289000, old: 359000, rating: 4.8, likes: 132, liked: false, image: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=700&q=80" },
+      { id: 63, name: "Trenajor uchun qo'lqop", category: "Sport", price: 99000, old: 129000, rating: 4.5, likes: 75, liked: false, image: "https://images.unsplash.com/photo-1576678927484-cc907957088c?auto=format&fit=crop&w=700&q=80" },
+      { id: 64, name: "Sport suvi uchun butilka", category: "Sport", price: 79000, old: 109000, rating: 4.6, likes: 68, liked: false, image: "https://images.unsplash.com/photo-1594381898411-846e7d193883?auto=format&fit=crop&w=700&q=80" },
+      { id: 65, name: "Gullar parfyumi", category: "Go'zallik", price: 249000, old: 309000, rating: 4.8, likes: 119, liked: false, image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=700&q=80" },
+      { id: 66, name: "Rangli kosmetika to'plami", category: "Go'zallik", price: 299000, old: 369000, rating: 4.7, likes: 112, liked: false, image: "https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=700&q=80" },
+      { id: 67, name: "Yuz uchun serum", category: "Go'zallik", price: 189000, old: 239000, rating: 4.8, likes: 124, liked: false, image: "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=700&q=80" },
+      { id: 68, name: "Yumshoq yuz maskasi", category: "Go'zallik", price: 99000, old: 129000, rating: 4.6, likes: 77, liked: false, image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=700&q=80" },
+      { id: 69, name: "Tabiiy go'zallik to'plami", category: "Go'zallik", price: 349000, old: 419000, rating: 4.9, likes: 148, liked: false, image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=700&q=80" },
+      { id: 70, name: "Qizil lab bo'yog'i", category: "Go'zallik", price: 79000, old: 109000, rating: 4.6, likes: 86, liked: false, image: "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=700&q=80" },
+      { id: 71, name: "Teri uchun parvarish lotion", category: "Go'zallik", price: 169000, old: 219000, rating: 4.7, likes: 93, liked: false, image: "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=700&q=80" },
+      { id: 72, name: "Sovg'a uchun kosmetika", category: "Go'zallik", price: 279000, old: 349000, rating: 4.8, likes: 117, liked: false, image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=80" },
+      { id: 73, name: "Tinchlantiruvchi yuz kremi", category: "Go'zallik", price: 159000, old: 199000, rating: 4.7, likes: 104, liked: false, image: "https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=700&q=80" },
+      { id: 74, name: "Kundalik makiyaj to'plami", category: "Go'zallik", price: 239000, old: 299000, rating: 4.8, likes: 127, liked: false, image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=700&q=80" },
+      { id: 75, name: "Sovun va yuvish vositalari", category: "Go'zallik", price: 119000, old: 149000, rating: 4.6, likes: 72, liked: false, image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=700&q=80" },
+      { id: 76, name: "Simsiz klaviatura", category: "Elektronika", price: 349000, old: 429000, rating: 4.7, likes: 108, liked: false, image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=80" },
+      { id: 77, name: "Portativ Bluetooth quloqchin", category: "Elektronika", price: 279000, old: 339000, rating: 4.6, likes: 91, liked: false, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80" },
+      { id: 78, name: "Kichik smartfon", category: "Elektronika", price: 1899000, old: 2099000, rating: 4.7, likes: 133, liked: false, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80" },
+      { id: 79, name: "Simsiz monitor", category: "Elektronika", price: 2199000, old: 2499000, rating: 4.8, likes: 117, liked: false, image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=700&q=80" },
+      { id: 80, name: "Klassik oq futbolka — 2-model", category: "Kiyim", price: 109000, old: 149000, rating: 4.7, likes: 95, liked: false, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80" },
+      { id: 81, name: "Ayollar uchun qora ko'ylak", category: "Kiyim", price: 319000, old: 389000, rating: 4.8, likes: 128, liked: false, image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80" },
+      { id: 82, name: "Erkaklar uchun qishki kurtka", category: "Kiyim", price: 449000, old: 559000, rating: 4.7, likes: 115, liked: false, image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80" },
+      { id: 83, name: "Kundalik sport jemper", category: "Kiyim", price: 199000, old: 249000, rating: 4.6, likes: 88, liked: false, image: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=700&q=80" },
+      { id: 84, name: "Zamonaviy uch kishilik divan — 2-model", category: "Uy uchun", price: 3899000, old: 4399000, rating: 4.8, likes: 171, liked: false, image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=80" },
+      { id: 85, name: "Yumshoq burchakli kreslo", category: "Uy uchun", price: 829000, old: 979000, rating: 4.7, likes: 122, liked: false, image: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=700&q=80" },
+      { id: 86, name: "Qulay ikki kishilik karavot", category: "Uy uchun", price: 3599000, old: 4099000, rating: 4.9, likes: 164, liked: false, image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=700&q=80" },
+      { id: 87, name: "Dekorativ xona o'simligi — 2-model", category: "Uy uchun", price: 119000, old: 159000, rating: 4.7, likes: 87, liked: false, image: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=700&q=80" },
+      { id: 88, name: "Universal sport gantellari — 2-model", category: "Sport", price: 329000, old: 409000, rating: 4.8, likes: 139, liked: false, image: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=700&q=80" },
+      { id: 89, name: "Yengil yugurish oyoq kiyimi", category: "Sport", price: 469000, old: 589000, rating: 4.8, likes: 152, liked: false, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80" },
+      { id: 90, name: "Yoga uchun sport gilam — 2-model", category: "Sport", price: 169000, old: 219000, rating: 4.7, likes: 103, liked: false, image: "https://images.unsplash.com/photo-1599447421416-3414500d18a5?auto=format&fit=crop&w=700&q=80" },
+      { id: 91, name: "Sport zal uchun trenajor", category: "Sport", price: 929000, old: 1129000, rating: 4.8, likes: 158, liked: false, image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=700&q=80" },
+      { id: 92, name: "Tabiiy gullar parfyumi", category: "Go'zallik", price: 259000, old: 319000, rating: 4.8, likes: 126, liked: false, image: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80" },
+      { id: 93, name: "Rangli kosmetika to'plami — 2-model", category: "Go'zallik", price: 309000, old: 379000, rating: 4.7, likes: 119, liked: false, image: "https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=700&q=80" },
+      { id: 94, name: "Namlovchi yuz kremi — 2-model", category: "Go'zallik", price: 149000, old: 189000, rating: 4.8, likes: 98, liked: false, image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=700&q=80" },
+      { id: 95, name: "Matte lab ruji — 2-model", category: "Go'zallik", price: 99000, old: 129000, rating: 4.6, likes: 82, liked: false, image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=700&q=80" },
+      { id: 96, name: "Simsiz sichqoncha", category: "Elektronika", price: 189000, old: 239000, rating: 4.6, likes: 74, liked: false, image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=80" },
+      { id: 97, name: "USB-C hub adapter", category: "Elektronika", price: 219000, old: 279000, rating: 4.7, likes: 89, liked: false, image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=700&q=80" },
+      { id: 98, name: "Kichik planshet", category: "Elektronika", price: 1699000, old: 1899000, rating: 4.8, likes: 126, liked: false, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80" },
+      { id: 99, name: "Mini wifi router", category: "Elektronika", price: 359000, old: 429000, rating: 4.6, likes: 83, liked: false, image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=80" },
+      { id: 100, name: "Simsiz to'lov terminali", category: "Elektronika", price: 649000, old: 749000, rating: 4.7, likes: 97, liked: false, image: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=700&q=80" },
+      { id: 101, name: "Yuklanadigan powerbank", category: "Elektronika", price: 249000, old: 299000, rating: 4.8, likes: 141, liked: false, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80" },
+      { id: 102, name: "Simsiz quloqchin pro", category: "Elektronika", price: 499000, old: 599000, rating: 4.8, likes: 137, liked: false, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80" },
+      { id: 103, name: "Smart qadam hisoblagich", category: "Elektronika", price: 299000, old: 369000, rating: 4.6, likes: 92, liked: false, image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=700&q=80" },
+      { id: 104, name: "Portativ SSD disk", category: "Elektronika", price: 899000, old: 1049000, rating: 4.8, likes: 121, liked: false, image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=700&q=80" },
+      { id: 105, name: "Bluetooth dinamik", category: "Elektronika", price: 329000, old: 399000, rating: 4.7, likes: 109, liked: false, image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=700&q=80" },
+      { id: 106, name: "Qulay gaming klaviatura", category: "Elektronika", price: 579000, old: 679000, rating: 4.8, likes: 145, liked: false, image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=80" },
+      { id: 107, name: "Aqlli telefon stendi", category: "Elektronika", price: 129000, old: 169000, rating: 4.5, likes: 68, liked: false, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80" },
+      { id: 108, name: "Kamera uchun tripod", category: "Elektronika", price: 279000, old: 339000, rating: 4.7, likes: 87, liked: false, image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=700&q=80" },
+      { id: 109, name: "Simsiz mikrofon", category: "Elektronika", price: 389000, old: 469000, rating: 4.6, likes: 78, liked: false, image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=80" },
+      { id: 110, name: "Simsiz gamer quloqchini", category: "Elektronika", price: 699000, old: 829000, rating: 4.8, likes: 133, liked: false, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80" },
+      { id: 111, name: "Qizlar uchun oq futbolka", category: "Kiyim", price: 129000, old: 169000, rating: 4.7, likes: 96, liked: false, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80" },
+      { id: 112, name: "Ayollar uchun yozgi bluzka", category: "Kiyim", price: 239000, old: 299000, rating: 4.7, likes: 108, liked: false, image: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=700&q=80" },
+      { id: 113, name: "Erkaklar uchun oq ko'ylak", category: "Kiyim", price: 269000, old: 329000, rating: 4.6, likes: 91, liked: false, image: "https://images.unsplash.com/photo-1598032895397-b9472444bf93?auto=format&fit=crop&w=700&q=80" },
+      { id: 114, name: "Ayollar uchun qora palto", category: "Kiyim", price: 529000, old: 649000, rating: 4.8, likes: 143, liked: false, image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=700&q=80" },
+      { id: 115, name: "Erkaklar uchun sport xalat", category: "Kiyim", price: 219000, old: 279000, rating: 4.6, likes: 84, liked: false, image: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=700&q=80" },
+      { id: 116, name: "Kundalik ayollar ko'ylagi", category: "Kiyim", price: 289000, old: 359000, rating: 4.8, likes: 129, liked: false, image: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=700&q=80" },
+      { id: 117, name: "Erkaklar uchun qora futbolka — 2-model", category: "Kiyim", price: 139000, old: 179000, rating: 4.7, likes: 102, liked: false, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80" },
+      { id: 118, name: "Ayollar uchun rangli ko'ylak", category: "Kiyim", price: 339000, old: 419000, rating: 4.8, likes: 134, liked: false, image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&q=80" },
+      { id: 119, name: "Qizlar uchun kundalik bluzka", category: "Kiyim", price: 189000, old: 239000, rating: 4.6, likes: 79, liked: false, image: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=700&q=80" },
+      { id: 120, name: "Erkaklar uchun kuzgi palto", category: "Kiyim", price: 579000, old: 699000, rating: 4.8, likes: 149, liked: false, image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=700&q=80" },
+      { id: 121, name: "Ayollar uchun yozgi to'plam", category: "Kiyim", price: 319000, old: 389000, rating: 4.7, likes: 112, liked: false, image: "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=700&q=80" },
+      { id: 122, name: "Erkaklar uchun klassik kurtka", category: "Kiyim", price: 429000, old: 519000, rating: 4.7, likes: 118, liked: false, image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80" },
+      { id: 123, name: "Ayollar uchun oq ko'ylak", category: "Kiyim", price: 249000, old: 309000, rating: 4.6, likes: 93, liked: false, image: "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=700&q=80" },
+      { id: 124, name: "Erkaklar uchun rangli futbolka", category: "Kiyim", price: 159000, old: 199000, rating: 4.6, likes: 81, liked: false, image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=700&q=80" },
+      { id: 125, name: "Ayollar uchun kundalik palto", category: "Kiyim", price: 499000, old: 619000, rating: 4.8, likes: 137, liked: false, image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=700&q=80" },
+      { id: 126, name: "Zamonaviy oshxona stoli", category: "Uy uchun", price: 899000, old: 1049000, rating: 4.7, likes: 116, liked: false, image: "https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=700&q=80" },
+      { id: 127, name: "Katta burchakli divan", category: "Uy uchun", price: 4499000, old: 4999000, rating: 4.9, likes: 184, liked: false, image: "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=700&q=80" },
+      { id: 128, name: "Minimalistik qoshimcha stol", category: "Uy uchun", price: 579000, old: 699000, rating: 4.6, likes: 88, liked: false, image: "https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=700&q=80" },
+      { id: 129, name: "Qulay mehmonxona kreslosi — 2-model", category: "Uy uchun", price: 949000, old: 1149000, rating: 4.8, likes: 127, liked: false, image: "https://images.unsplash.com/photo-1484101403633-562f891dc89a?auto=format&fit=crop&w=700&q=80" },
+      { id: 130, name: "Zamonaviy xona shkafi", category: "Uy uchun", price: 2399000, old: 2699000, rating: 4.8, likes: 151, liked: false, image: "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=700&q=80" },
+      { id: 131, name: "Yumshoq xona gilami — 2-model", category: "Uy uchun", price: 619000, old: 769000, rating: 4.7, likes: 96, liked: false, image: "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=700&q=80" },
+      { id: 132, name: "Uy uchun stol lampasi", category: "Uy uchun", price: 139000, old: 179000, rating: 4.7, likes: 83, liked: false, image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80" },
+      { id: 133, name: "Katta ikki kishilik karavot — 2-model", category: "Uy uchun", price: 3699000, old: 4199000, rating: 4.9, likes: 172, liked: false, image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=700&q=80" },
+      { id: 134, name: "Qulay ishchi stol — 2-model", category: "Uy uchun", price: 1299000, old: 1499000, rating: 4.7, likes: 119, liked: false, image: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=700&q=80" },
+      { id: 135, name: "Dekorativ qalam va gullar — 2-model", category: "Uy uchun", price: 159000, old: 209000, rating: 4.6, likes: 74, liked: false, image: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=700&q=80" },
+      { id: 136, name: "Yumshoq burchakli divan — 2-model", category: "Uy uchun", price: 4399000, old: 4899000, rating: 4.9, likes: 181, liked: false, image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=80" },
+      { id: 137, name: "Skandinaviya xona mebeli", category: "Uy uchun", price: 2999000, old: 3399000, rating: 4.8, likes: 146, liked: false, image: "https://images.unsplash.com/photo-1538688423619-a81d3f23454b?auto=format&fit=crop&w=700&q=80" },
+      { id: 138, name: "Qulay mehmonxona divani", category: "Uy uchun", price: 3399000, old: 3799000, rating: 4.8, likes: 155, liked: false, image: "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=700&q=80" },
+      { id: 139, name: "Uy uchun dekorativ chiroq", category: "Uy uchun", price: 179000, old: 229000, rating: 4.7, likes: 92, liked: false, image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80" },
+      { id: 140, name: "Kichik oshxona to'plami", category: "Uy uchun", price: 249000, old: 309000, rating: 4.6, likes: 81, liked: false, image: "https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=700&q=80" },
+      { id: 141, name: "Kuch mashqlari uchun gantel", category: "Sport", price: 329000, old: 399000, rating: 4.8, likes: 129, liked: false, image: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=700&q=80" },
+      { id: 142, name: "Yengil yugurish oyoq kiyimi — 2-model", category: "Sport", price: 479000, old: 599000, rating: 4.8, likes: 156, liked: false, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80" },
+      { id: 143, name: "Yoga gilami premium", category: "Sport", price: 179000, old: 229000, rating: 4.7, likes: 107, liked: false, image: "https://images.unsplash.com/photo-1599447421416-3414500d18a5?auto=format&fit=crop&w=700&q=80" },
+      { id: 144, name: "Sport zal uchun shippak — 2-model", category: "Sport", price: 349000, old: 429000, rating: 4.8, likes: 132, liked: false, image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=700&q=80" },
+      { id: 145, name: "Qulay sport sumka — 2-model", category: "Sport", price: 159000, old: 209000, rating: 4.8, likes: 111, liked: false, image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80" },
+      { id: 146, name: "Fitnes rezina lentalari — 2-model", category: "Sport", price: 139000, old: 179000, rating: 4.6, likes: 89, liked: false, image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=700&q=80" },
+      { id: 147, name: "Professional barbell — 2-model", category: "Sport", price: 769000, old: 919000, rating: 4.9, likes: 168, liked: false, image: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=700&q=80" },
+      { id: 148, name: "Sport suvi uchun butilka — 2-model", category: "Sport", price: 89000, old: 119000, rating: 4.6, likes: 76, liked: false, image: "https://images.unsplash.com/photo-1594381898411-846e7d193883?auto=format&fit=crop&w=700&q=80" },
+      { id: 149, name: "Trenajor uchun qo'lqop — 2-model", category: "Sport", price: 109000, old: 139000, rating: 4.6, likes: 82, liked: false, image: "https://images.unsplash.com/photo-1576678927484-cc907957088c?auto=format&fit=crop&w=700&q=80" },
+      { id: 150, name: "Sport zal uchun trenajor — 2-model", category: "Sport", price: 949000, old: 1149000, rating: 4.8, likes: 162, liked: false, image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=700&q=80" },
+      { id: 151, name: "Qulay sport xalat — 2-model", category: "Sport", price: 259000, old: 329000, rating: 4.7, likes: 104, liked: false, image: "https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?auto=format&fit=crop&w=700&q=80" },
+      { id: 152, name: "Kardio mashg'ulot to'plami — 2-model", category: "Sport", price: 229000, old: 289000, rating: 4.7, likes: 119, liked: false, image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=700&q=80" },
+      { id: 153, name: "Yengil yugurish kiyimi — 2-model", category: "Sport", price: 299000, old: 369000, rating: 4.8, likes: 138, liked: false, image: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=700&q=80" },
+      { id: 154, name: "Kuch mashqlari uchun tayoq — 2-model", category: "Sport", price: 189000, old: 239000, rating: 4.6, likes: 97, liked: false, image: "https://images.unsplash.com/photo-1517963879433-6ad2b056d712?auto=format&fit=crop&w=700&q=80" },
+      { id: 155, name: "Qulay sport botinkasi — 2-model", category: "Sport", price: 399000, old: 479000, rating: 4.7, likes: 126, liked: false, image: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=700&q=80" },
+      { id: 156, name: "Gullar parfyumi — 2-model", category: "Go'zallik", price: 269000, old: 329000, rating: 4.8, likes: 124, liked: false, image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=700&q=80" },
+      { id: 157, name: "Yuz uchun serum — 2-model", category: "Go'zallik", price: 199000, old: 249000, rating: 4.8, likes: 131, liked: false, image: "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=700&q=80" },
+      { id: 158, name: "Yumshoq yuz maskasi — 2-model", category: "Go'zallik", price: 109000, old: 139000, rating: 4.6, likes: 85, liked: false, image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=700&q=80" },
+      { id: 159, name: "Tabiiy go'zallik to'plami — 2-model", category: "Go'zallik", price: 359000, old: 429000, rating: 4.9, likes: 154, liked: false, image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=700&q=80" },
+      { id: 160, name: "Qizil lab bo'yog'i — 2-model", category: "Go'zallik", price: 89000, old: 119000, rating: 4.6, likes: 91, liked: false, image: "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=700&q=80" },
+      { id: 161, name: "Teri uchun parvarish lotion — 2-model", category: "Go'zallik", price: 179000, old: 229000, rating: 4.7, likes: 99, liked: false, image: "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=700&q=80" },
+      { id: 162, name: "Sovg'a uchun kosmetika — 2-model", category: "Go'zallik", price: 289000, old: 359000, rating: 4.8, likes: 122, liked: false, image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=80" },
+      { id: 163, name: "Tinchlantiruvchi yuz kremi — 2-model", category: "Go'zallik", price: 169000, old: 209000, rating: 4.7, likes: 109, liked: false, image: "https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=700&q=80" },
+      { id: 164, name: "Kundalik makiyaj to'plami — 2-model", category: "Go'zallik", price: 249000, old: 309000, rating: 4.8, likes: 133, liked: false, image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=700&q=80" },
+      { id: 165, name: "Sovun va yuvish vositalari — 2-model", category: "Go'zallik", price: 129000, old: 159000, rating: 4.6, likes: 78, liked: false, image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=700&q=80" },
+      { id: 166, name: "Yuz uchun parvarish to'plami — 2-model", category: "Go'zallik", price: 189000, old: 245000, rating: 4.8, likes: 87, liked: false, image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=700&q=80" },
+      { id: 167, name: "Tabiiy parfyum 50 ml — 2-model", category: "Go'zallik", price: 229000, old: 299000, rating: 4.6, likes: 79, liked: false, image: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80" },
+      { id: 168, name: "Namlovchi yuz kremi — 3-model", category: "Go'zallik", price: 149000, old: 189000, rating: 4.8, likes: 96, liked: false, image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=700&q=80" },
+      { id: 169, name: "Matte lab ruji — 3-model", category: "Go'zallik", price: 99000, old: 129000, rating: 4.6, likes: 88, liked: false, image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=700&q=80" },
+      { id: 170, name: "Rangli kosmetika to'plami — 3-model", category: "Go'zallik", price: 319000, old: 389000, rating: 4.7, likes: 125, liked: false, image: "https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=700&q=80" }
+    ];
+
+    let cart = [];
+    let activeCategory = "Barchasi";
+    const formatMoney = value => new Intl.NumberFormat("uz-UZ").format(value) + " so'm";
+    const productList = document.querySelector("#products");
+
+    function renderProducts() {
+      const query = document.querySelector("#searchInput").value.trim().toLowerCase();
+      const filtered = products.filter(product =>
+        (activeCategory === "Barchasi" || product.category === activeCategory) &&
+        (product.name.toLowerCase().includes(query) || product.category.toLowerCase().includes(query))
+      );
+
+      productList.innerHTML = filtered.length ? filtered.map(product => `
+        <article class="card">
+          <div class="product-image">
+            <img src="${product.image}" alt="${product.name}" loading="lazy">
+            <span class="discount">-${Math.round((1 - product.price / product.old) * 100)}%</span>
+            <button class="heart${product.liked ? " liked" : ""}" aria-label="${product.name} uchun layk" onclick="toggleHeart(${product.id})">${product.liked ? "♥" : "♡"}<span>${product.likes}</span></button>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${product.name}</h3>
+            <div class="rating">★ ${product.rating} <span>(123 ta sharh)</span></div>
+            <div class="price-row">
+              <div><div class="old-price">${formatMoney(product.old)}</div><div class="price">${formatMoney(product.price)}</div></div>
+              <button class="add" aria-label="${product.name}ni savatga qo'shish" onclick="addToCart(${product.id})">+</button>
+            </div>
+          </div>
+        </article>
+      `).join("") : '<p style="grid-column:1/-1;text-align:center;color:#71717a;padding:50px">Mahsulot topilmadi.</p>';
+    }
+
+    function addToCart(id) {
+      const product = products.find(item => item.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.quantity++;
+      else cart.push({ ...product, quantity: 1 });
+      updateCart();
+      showToast();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(item => item.id !== id);
+      updateCart();
+    }
+
+    function updateCart() {
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.querySelector("#cartCount").textContent = count;
+      document.querySelector("#cartTotal").textContent = formatMoney(cart.reduce((sum, item) => sum + item.price * item.quantity, 0));
+      document.querySelector("#cartItems").innerHTML = cart.length ? cart.map(item => `
+        <div class="cart-item">
+          <img src="${item.image}" alt="${item.name}">
+          <div><strong>${item.name}</strong><small>${item.quantity} dona • ${formatMoney(item.price)}</small></div>
+          <button class="remove" onclick="removeFromCart(${item.id})" aria-label="O'chirish">×</button>
+        </div>
+      `).join("") : '<div class="empty"><div style="font-size:52px">🛒</div><p>Savat hozircha bo‘sh</p></div>';
+    }
+
+    function toggleHeart(id) {
+      const product = products.find(item => item.id === id);
+      product.liked = !product.liked;
+      product.likes += product.liked ? 1 : -1;
+      document.querySelector("#favoriteCount").textContent =
+        products.filter(item => item.liked).length;
+      renderProducts();
+    }
+
+    function showToast(message = "Mahsulot savatga qo'shildi") {
+      const toast = document.querySelector("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    const loginModal = document.querySelector("#loginModal");
+    const registerModal = document.querySelector("#registerModal");
+    const loginForm = document.querySelector("#loginForm");
+    const registerForm = document.querySelector("#registerForm");
+    const themeToggle = document.querySelector("#themeToggle");
+
+    function applyTheme(theme) {
+      const dark = theme === "dark";
+      document.body.classList.toggle("dark-theme", dark);
+      themeToggle.textContent = dark ? "☾" : "☀";
+      themeToggle.title = dark ? "Yoriq mavzu" : "Tungi mavzu";
+      themeToggle.setAttribute("aria-label", dark ? "Yoriq mavzuga o'tish" : "Tungi mavzuga o'tish");
+    }
+
+    applyTheme(localStorage.getItem("bozorTheme") || "light");
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = document.body.classList.contains("dark-theme") ? "light" : "dark";
+      localStorage.setItem("bozorTheme", nextTheme);
+      applyTheme(nextTheme);
+    });
+    document.querySelector("#adminMenu").addEventListener("click", () => {
+      window.location.href = "admin.html";
+    });
+
+    function openAccount(mode = "login") {
+      const modal = mode === "login" ? loginModal : registerModal;
+      modal.classList.add("open");
+      setTimeout(() => {
+        const target = mode === "login" ? "#loginEmail" : "#registerName";
+        document.querySelector(target).focus();
+      }, 250);
+    }
+
+    function closeAccount() {
+      loginModal.classList.remove("open");
+      registerModal.classList.remove("open");
+    }
+
+    function saveAccount(account) {
+      localStorage.setItem("bozorAccount", JSON.stringify(account));
+      document.body.classList.add("account-active");
+      const name = account.name || account.email.split("@")[0];
+      const initial = name.trim().charAt(0).toUpperCase() || "B";
+      document.querySelector("#profileName").textContent = name;
+      document.querySelector("#profileFullName").textContent = name;
+      document.querySelector("#profileEmail").textContent = account.email;
+      document.querySelector("#profileAvatar").textContent = initial;
+      document.querySelector("#profileLargeAvatar").textContent = initial;
+    }
+
+    document.querySelector("#openLogin").addEventListener("click", () => openAccount("login"));
+    document.querySelector("#profileTrigger").addEventListener("click", () => {
+      const dropdown = document.querySelector("#profileDropdown");
+      dropdown.classList.toggle("open");
+      document.querySelector("#profileTrigger").setAttribute("aria-expanded", dropdown.classList.contains("open"));
+    });
+    document.querySelector("#marketPage").addEventListener("click", () => {
+      document.querySelector("#profileDropdown").classList.remove("open");
+      document.querySelector("#popular").scrollIntoView({ behavior: "smooth" });
+    });
+    document.querySelector("#ordersPage").addEventListener("click", () => {
+      document.querySelector("#profileDropdown").classList.remove("open");
+      document.querySelector("#cartButton").click();
+    });
+    document.querySelector("#profilePage").addEventListener("click", () => {
+      document.querySelector("#profileDropdown").classList.remove("open");
+      showToast("Profil ma'lumotlari tayyor");
+    });
+    document.querySelector("#logoutAccount").addEventListener("click", () => {
+      localStorage.removeItem("bozorAccount");
+      document.body.classList.remove("account-active");
+      document.querySelector("#profileDropdown").classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.addEventListener("click", event => {
+      if (!event.target.closest("#accountProfile")) {
+        document.querySelector("#profileDropdown").classList.remove("open");
+      }
+    });
+    document.querySelector("#openRegister").addEventListener("click", () => openAccount("register"));
+    document.querySelector("#quickRegister").addEventListener("click", () => openAccount("register"));
+    document.querySelector("#closeLoginModal").addEventListener("click", closeAccount);
+    document.querySelector("#closeRegisterModal").addEventListener("click", closeAccount);
+    [loginModal, registerModal].forEach(modal => modal.addEventListener("click", event => {
+      if (event.target === modal) closeAccount();
+    }));
+
+    loginForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const email = document.querySelector("#loginEmail").value.trim();
+      const account = { email, name: email.split("@")[0] };
+      saveAccount(account);
+      closeAccount();
+      setTimeout(() => document.querySelector("#popular").scrollIntoView({ behavior: "smooth" }), 120);
+    });
+
+    registerForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const account = {
+        name: document.querySelector("#registerName").value.trim(),
+        email: document.querySelector("#registerEmail").value.trim()
+      };
+      saveAccount(account);
+      closeAccount();
+      setTimeout(() => document.querySelector("#popular").scrollIntoView({ behavior: "smooth" }), 120);
+    });
+
+    document.querySelector("#quickLogin").addEventListener("submit", event => {
+      event.preventDefault();
+      const email = document.querySelector("#quickEmail").value.trim();
+      saveAccount({ email, name: email.split("@")[0] });
+      closeAccount();
+      setTimeout(() => document.querySelector("#popular").scrollIntoView({ behavior: "smooth" }), 120);
+    });
+
+    document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
+      document.querySelectorAll(".chip").forEach(item => item.classList.remove("active"));
+      chip.classList.add("active");
+      activeCategory = chip.dataset.category;
+      renderProducts();
+    }));
+
+    document.querySelector("#searchForm").addEventListener("submit", event => {
+      event.preventDefault();
+      renderProducts();
+      document.querySelector("#popular").scrollIntoView();
+    });
+    document.querySelector("#searchInput").addEventListener("input", renderProducts);
+
+    const overlay = document.querySelector("#cartOverlay");
+    document.querySelector("#cartButton").addEventListener("click", () => overlay.classList.add("open"));
+    document.querySelector("#closeCart").addEventListener("click", () => overlay.classList.remove("open"));
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) overlay.classList.remove("open");
+    });
+    const contactModal = document.querySelector("#contactModal");
+    const successModal = document.querySelector("#successModal");
+
+    function closeModal(modal) {
+      modal.classList.remove("open");
+    }
+
+    function openContactModal() {
+      if (!cart.length) return showToast();
+      document.querySelector("#contactTotal").textContent =
+        formatMoney(cart.reduce((sum, item) => sum + item.price * item.quantity, 0));
+      contactModal.classList.add("open");
+      setTimeout(() => document.querySelector("#email").focus(), 250);
+    }
+
+    function createQr(elementId, text) {
+      const element = document.querySelector(elementId);
+      element.innerHTML = "";
+      new QRCode(element, {
+        text,
+        width: 130,
+        height: 130,
+        colorDark: "#18181b",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    document.querySelector("#checkout").addEventListener("click", openContactModal);
+    document.querySelector("#closeContact").addEventListener("click", () => closeModal(contactModal));
+    contactModal.addEventListener("click", event => {
+      if (event.target === contactModal) closeModal(contactModal);
+    });
+
+    document.querySelector("#contactForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const email = document.querySelector("#email").value.trim();
+      const phone = document.querySelector("#phone").value.trim();
+      if (!email || !phone) return;
+
+      const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const orderId = "BZ-" + Date.now().toString().slice(-8);
+      document.querySelector("#orderNumber").textContent = "Buyurtma: " + orderId;
+
+      closeModal(contactModal);
+      successModal.classList.add("open");
+
+      if (typeof QRCode === "undefined") {
+        document.querySelector("#qrError").hidden = false;
+        return;
+      }
+
+      document.querySelector("#qrError").hidden = true;
+      createQr("#orderQr", "BOZOR|" + orderId + "|" + total);
+      createQr("#paymentQr", "BOZOR-PAY|" + orderId + "|" + total);
+    });
+
+    document.querySelector("#finishOrder").addEventListener("click", () => {
+      closeModal(successModal);
+      cart = [];
+      updateCart();
+      document.querySelector("#contactForm").reset();
+      document.querySelector("#cartOverlay").classList.remove("open");
+    });
+
+    renderProducts();
+    updateCart();
+  </script>
+</body>
+</html>
